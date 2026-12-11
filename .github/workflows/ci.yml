@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+
+jobs:
+  build-and-check:
+    name: Install, lint, typecheck, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Generate Prisma client
+        run: npm run prisma:generate
+
+      - name: Audit dependencies (high+ severity fails the build)
+        run: npm audit --audit-level=high
+
+      - name: Build
+        run: npm run build
+
+  # Added once Phase 3+ introduces Vitest/Playwright test suites (CLAUDE.md §15-16).
+  # Placeholder kept here so the pipeline's intended shape is visible from Phase 2.
+  # test:
+  #   name: Unit + integration tests
+  #   runs-on: ubuntu-latest
+  #   steps: [...]
